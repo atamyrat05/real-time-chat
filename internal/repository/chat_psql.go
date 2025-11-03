@@ -185,8 +185,6 @@ func (r *ChatPsqlRepository) GetUserChats(ctx context.Context, dto models.ChatWi
 		WHERE (from_user_id=@user_id AND to_user_id=@partner_id) 
 			OR (from_user_id=@partner_id AND to_user_id=@user_id)
 		ORDER BY created_at
-		LIMIT @limit
-		OFFSET	@offset
 	`
 
 	args := pgx.NamedArgs{

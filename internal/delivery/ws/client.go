@@ -44,8 +44,6 @@ func (c *Client) WriteMessage() {
 			logrus.Printf("user left chat! roomId=%s, userId=%s", message.RoomID, message.FromUserId)
 		}
 
-		fmt.Println(message)
-		
 		c.Conn.WriteJSON(message)
 	}
 }

@@ -89,7 +89,7 @@ func main() {
 
 	logger.Info("Shutting down the server")
 
-	ctx, cancel := context.WithTimeout(context.Background(), 50*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Minute)
 	defer cancel()
 
 	if err := srv.Shutdown(ctx); err != nil {
