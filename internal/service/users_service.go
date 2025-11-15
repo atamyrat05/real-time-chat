@@ -64,3 +64,7 @@ func (s *UsersService) CheckUser(ctx context.Context, dto models.Registration) (
 
 	return models.AuthResponse{}, errors.New("unauthorizated")
 }
+
+func (s *UsersService) UpdateStatus(ctx context.Context, dto models.UpdateUserStatus) error {
+	return s.repo.UpdateStatus(ctx, dto)
+}

@@ -11,6 +11,8 @@ import (
 	handler "server/internal/delivery/manager"
 	"server/internal/delivery/ws"
 	"server/internal/helper"
+	"server/internal/repository"
+	"server/internal/service"
 	spsql "server/pkg/db"
 	slog "server/pkg/logging"
 	"syscall"
@@ -42,16 +44,10 @@ func main() {
 	defer psqlClient.Close()
 	logger.Info("psql client connected")
 
-	// Run db migrations
-	// if cfg.Storage.Psql.Migration {
-	// 	if err = migrations.RunMigrations(logger, psqlClient.StdDB()); err != nil {
-	// 		logger.Fatalf("Failed to apply migrations: %v", err)
-	// 	}
-	// } else {
-	// 	logger.Info("Migration flag is disabled; skipping migrations.")
-	// }
+	userRepo := repository.NewUsersPsqlRepository(logger, psqlClient)
+	userService := service.NewUsersService(logger, userRepo)
 
-	hub := ws.NewHub()
+	hub := ws.NewHub(userService)
 	router := handler.Manager(logger, psqlClient, cfg, hub)
 
 	err = helper.GetAllRooms(ctx, psqlClient, hub)

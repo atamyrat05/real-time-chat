@@ -1,7 +1,7 @@
 is_debug: true
 listen:
   type: port
-  port: :8080
+  port: :8087
   bind_ip: 0.0.0.0
 swagger:
   version: 1.0

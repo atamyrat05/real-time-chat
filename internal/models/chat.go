@@ -5,9 +5,9 @@ import "time"
 type Chat struct {
 	User_Id   string    `json:"user_id"`
 	Username  string    `json:"username"`
-	Image_url string    `json:"image_url"`
+	Image_url *string   `json:"image_url"`
 	LastTime  time.Time `json:"last_time"`
-	RoomId    string    `json:"room_id"`
+	Status    string    `json:"status"`
 }
 
 type ChatWithUser struct {
@@ -27,4 +27,5 @@ type SaveChat struct {
 	Message      string
 	From_user_id string
 	To_user_id   string
+	MessageType  string
 }

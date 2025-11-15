@@ -8,4 +8,5 @@ import (
 type UsersService interface {
 	CreateUser(ctx context.Context, dto models.Registration) (models.AuthResponse, error)
 	CheckUser(ctx context.Context, dto models.Registration) (models.AuthResponse, error)
+	UpdateStatus(ctx context.Context, dto models.UpdateUserStatus) error
 }

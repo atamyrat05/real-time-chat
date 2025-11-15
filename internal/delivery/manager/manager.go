@@ -28,12 +28,14 @@ func Manager(logger *package_log.Logger, clientPsql package_psql.Client, cfg *co
 
 	r.Static("/api/v1/uploads", "./uploads")
 
-	usersGroup := r.Group(usersURL)
+	usersGroup := r.Group(usersURL) 
 	{
 		userRepo := repository.NewUsersPsqlRepository(logger, clientPsql)
 		userService := service.NewUsersService(logger, userRepo)
 		userHandler := handler.NewUsersHandler(logger, userService)
 		userHandler.UsersRegisterRoutes(usersGroup)
+		ws.NewHub(userService)
+
 	}
 
 	roomGroup := r.Group(roomURL)

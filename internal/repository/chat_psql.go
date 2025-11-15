@@ -79,22 +79,9 @@ func (r *ChatPsqlRepository) GetUserChatHistroies(ctx context.Context, user_id s
 				"uuid":  data[count].User_Id,
 			}
 
-			q = `SELECT username, user_image FROM users WHERE uuid=@uuid`
+			q = `SELECT username, image_url, status FROM users WHERE uuid=@uuid`
 
-			err = r.client.QueryRow(ctx, q, args).Scan(&data[count].Username, &data[count].Image_url)
-			if err != nil && !errors.Is(err, pgx.ErrNoRows) {
-				r.logger.Errorln("error:", err)
-				return nil, err
-			}
-
-			q = `
-				SELECT uuid 
-				FROM rooms 
-				WHERE (user_1=@user1 AND user_2=@uuid) 
-				OR (user_1=@uuid AND user_2=@user1)
-			`
-
-			err = r.client.QueryRow(ctx, q, args).Scan(&data[count].RoomId)
+			err = r.client.QueryRow(ctx, q, args).Scan(&data[count].Username, &data[count].Image_url, &data[count].Status)
 			if err != nil && !errors.Is(err, pgx.ErrNoRows) {
 				r.logger.Errorln("error:", err)
 				return nil, err
@@ -149,22 +136,9 @@ func (r *ChatPsqlRepository) GetUserChatHistroies(ctx context.Context, user_id s
 				"uuid":  data[count].User_Id,
 			}
 
-			q = `SELECT username, user_image FROM users WHERE uuid=@uuid`
+			q = `SELECT username, image_url, status FROM users WHERE uuid=@uuid`
 
-			err = r.client.QueryRow(ctx, q, args).Scan(&data[count].Username, &data[count].Image_url)
-			if err != nil && !errors.Is(err, pgx.ErrNoRows) {
-				r.logger.Errorln("error:", err)
-				return nil, err
-			}
-
-			q = `
-				SELECT uuid 
-				FROM rooms 
-				WHERE (user_1=@user1 AND user_2=@uuid) 
-				OR (user_1=@uuid AND user_2=@user1)
-			`
-
-			err = r.client.QueryRow(ctx, q, args).Scan(&data[count].RoomId)
+			err = r.client.QueryRow(ctx, q, args).Scan(&data[count].Username, &data[count].Image_url, &data[count].Status)
 			if err != nil && !errors.Is(err, pgx.ErrNoRows) {
 				r.logger.Errorln("error:", err)
 				return nil, err
@@ -220,13 +194,14 @@ func (r *ChatPsqlRepository) SaveChats(ctx context.Context, dto models.SaveChat)
 		"message":      dto.Message,
 		"from_user_id": dto.From_user_id,
 		"to_user_id":   dto.To_user_id,
+		"type":         dto.MessageType,
 	}
 
 	q := `
 		INSERT INTO messages (
-			from_user_id, to_user_id, content
+			from_user_id, to_user_id, content, type
 		) VALUES (
-		 	@from_user_id, @to_user_id, @message
+		 	@from_user_id, @to_user_id, @message, @type
 		)`
 
 	_, err := r.client.Exec(ctx, q, args)

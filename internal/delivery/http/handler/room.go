@@ -8,10 +8,10 @@ import (
 	"server/internal/service/repository"
 	"server/pkg/jwt"
 	package_log "server/pkg/logging"
+	"strconv"
 
 	"github.com/gin-gonic/gin"
 	"github.com/gorilla/websocket"
-	"github.com/sirupsen/logrus"
 )
 
 type RoomHandler struct {
@@ -36,9 +36,7 @@ func (h *RoomHandler) RoomRegisterRoutes(r *gin.RouterGroup) {
 		room.GET("/get-clients/:roomId", h.GetClients)
 	}
 
-	r.GET("/join-room/:roomId", h.JoinRoom)
-	r.POST("/user/:id", h.keyp)
-
+	r.GET("/join-ws", h.JoinRoom)
 }
 
 func (h *RoomHandler) GetAllRooms() error {
@@ -104,14 +102,13 @@ func (h *RoomHandler) JoinRoom(c *gin.Context) {
 		return
 	}
 
-	roomID := c.Param("roomId")
 	toUserID := c.Query("userId")
 
 	cl := &ws.Client{
 		Conn:     conn,
 		Message:  make(chan *ws.Message, 10),
 		ID:       fromUserId,
-		RoomID:   roomID,
+		RoomID:   1,
 		ToUserId: toUserID,
 		Service:  h.service,
 		Logger:   h.logger,
@@ -119,13 +116,12 @@ func (h *RoomHandler) JoinRoom(c *gin.Context) {
 
 	m := &ws.Message{
 		Content:    "A new user has joined the room",
-		RoomID:     roomID,
+		RoomID:     1,
 		FromUserId: fromUserId,
 		ToUserId:   toUserID,
 	}
 
 	h.hub.Register <- cl
-	logrus.Printf("new user connected! roomId=%s, userId=%s", roomID, fromUserId)
 	h.hub.Broadcast <- m
 
 	go cl.WriteMessage()
@@ -147,7 +143,7 @@ func (h *RoomHandler) GetRooms(c *gin.Context) {
 
 func (h *RoomHandler) GetClients(c *gin.Context) {
 	var clients []models.ClientRes
-	roomId := c.Param("roomId")
+	roomId, _ := strconv.Atoi(c.Param("roomId"))
 
 	if _, ok := h.hub.Rooms[roomId]; !ok {
 		clients = make([]models.ClientRes, 0)
@@ -162,19 +158,4 @@ func (h *RoomHandler) GetClients(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, clients)
-}
-
-func (h *RoomHandler) keyp(c *gin.Context) {
-	userId := c.Param("id")
-
-	token, err := jwt.GenerateToken(userId)
-	if err != nil {
-		h.logger.Errorln("error", err)
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err})
-		return
-	}
-
-	c.JSON(http.StatusOK, map[string]interface{}{
-		"token": token,
-	})
 }

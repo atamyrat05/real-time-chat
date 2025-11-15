@@ -36,7 +36,7 @@ func (r *UsersPsqlRepository) CreateUser(ctx context.Context, dto models.Registr
 		return "", err
 	}
 
-	return "", nil
+	return uuid, nil
 }
 
 func (r *UsersPsqlRepository) CheckUser(ctx context.Context, dto models.Registration) (string, error) {
@@ -56,4 +56,21 @@ func (r *UsersPsqlRepository) CheckUser(ctx context.Context, dto models.Registra
 	}
 
 	return userId, nil
+}
+
+func (r *UsersPsqlRepository) UpdateStatus(ctx context.Context, dto models.UpdateUserStatus) error {
+	args := pgx.NamedArgs{
+		"uuid":   dto.Id,
+		"status": dto.Status,
+	}
+
+	q := `UPDATE users SET status=@status WHERE uuid=@uuid`
+
+	_, err := r.client.Exec(ctx, q, args)
+	if err != nil {
+		r.logger.Errorln("error:", err)
+		return err
+	}
+
+	return nil
 }

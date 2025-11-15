@@ -24,3 +24,8 @@ type AuthResponse struct {
 	Token string
 	Id    string
 }
+
+type UpdateUserStatus struct {
+	Id     string
+	Status string 
+}

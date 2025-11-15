@@ -8,4 +8,5 @@ import (
 type UsersRepository interface {
 	CreateUser(ctx context.Context, dto models.Registration) (string, error)
 	CheckUser(ctx context.Context, dto models.Registration) (string, error)
+	UpdateStatus(ctx context.Context, dto models.UpdateUserStatus) error
 }
